@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joplin Stockyards — Dec 7, 2026 Sale Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f4f1;--surface:#fff;--surface2:#f0ede8;--border:#ddd9d2;
+  --fg:#1a1714;--fg2:#5a534a;--fg3:#8c8278;
+  --accent:#1a5c8f;--accent2:#2472b0;
+  --str:#1d4e8f;--hfr:#7a2e7e;--fbul:#1a7a4a;
+  --up:#1a7a4a;--dn:#9a2010;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#18160f;--surface:#221f17;--surface2:#2c2820;--border:#3a352b;
+  --fg:#f0ebe2;--fg2:#b8ae9f;--fg3:#7a7268;
+  --str:#4d8ecf;--hfr:#c070c8;--fbul:#40c070;
+  --up:#40c070;--dn:#e05a4a;
+  --shadow:0 1px 4px rgba(0,0,0,.3);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#18160f;--surface:#221f17;--surface2:#2c2820;--border:#3a352b;
+  --fg:#f0ebe2;--fg2:#b8ae9f;--fg3:#7a7268;
+  --str:#4d8ecf;--hfr:#c070c8;--fbul:#40c070;
+  --up:#40c070;--dn:#e05a4a;
+  --shadow:0 1px 4px rgba(0,0,0,.3);color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:14px;line-height:1.5;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+
+.site-header{background:var(--surface);border-bottom:2px solid var(--border);
+  padding:14px max(16px,env(safe-area-inset-left,0px));
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.site-header h1{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:var(--fg);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sale-date{font-size:13px;font-weight:700;color:#fff;background:#1a3d8f;border-radius:6px;padding:3px 10px;letter-spacing:.02em}
+.home-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--fg2);
+  text-decoration:none;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;white-space:nowrap;flex-shrink:0}
+.home-btn:hover{color:var(--fg)}
+.theme-btn{margin-left:auto;background:var(--surface2);border:1px solid var(--border);color:var(--fg2);
+  border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+
+.main-nav{display:flex;gap:6px;padding:12px 16px;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--surface)}
+.nav-btn{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface2);color:var(--fg2);cursor:pointer;white-space:nowrap;transition:all .15s}
+.nav-btn.active{background:#1a3d8f;color:#fff;border-color:#1a3d8f}
+
+.wrap{padding:16px;max-width:1100px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+
+/* Stat tiles */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.stat-tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat-tile .st-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--fg3);margin-bottom:4px}
+.stat-tile .st-val{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;line-height:1}
+.stat-tile .st-sub{font-size:12px;color:var(--fg2);margin-top:4px}
+.stat-tile.str .st-val{color:var(--str)}
+.stat-tile.hfr .st-val{color:var(--hfr)}
+.stat-tile.fbul .st-val{color:var(--fbul)}
+
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--fg);
+  margin:20px 0 12px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--surface2);color:var(--fg2)}
+
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:20px}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg3);font-weight:600;
+  padding:10px 14px;text-align:right;border-bottom:2px solid var(--border);white-space:nowrap}
+thead th:first-child{text-align:left}
+tbody td{padding:9px 14px;text-align:right;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+tbody td:first-child{text-align:left;font-weight:600}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tfoot td{padding:10px 14px;text-align:right;font-weight:700;border-top:2px solid var(--border);font-variant-numeric:tabular-nums;background:var(--surface2)}
+tfoot td:first-child{text-align:left}
+
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:var(--shadow);overflow-x:auto;margin-bottom:20px}
+
+/* Pace bars */
+.pace-grid{display:grid;gap:6px}
+.pace-row{display:grid;grid-template-columns:72px 1fr 70px;gap:10px;align-items:center}
+.pace-label{font-size:13px;font-weight:600;color:var(--fg2)}
+.pace-bar-wrap{background:var(--surface2);border-radius:4px;height:22px;overflow:hidden}
+.pace-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;transition:width .4s ease}
+.pace-num{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Breakeven */
+.be-form{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.be-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.be-field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg3);margin-bottom:4px}
+.be-field input,select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;
+  background:var(--surface2);color:var(--fg);font-size:14px;font-family:inherit}
+.be-field input:focus,select:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.calc-btn{background:var(--accent);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.calc-btn:hover{background:var(--accent2)}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px}
+.result-row{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.r-label{font-size:12px;color:var(--fg2)}
+.r-value{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--fg)}
+.result-row.profit-pos .r-value{color:var(--up)}
+.result-row.profit-neg .r-value{color:var(--dn)}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="index.html" class="home-btn">&#8249; Home</a>
+  <h1>🐄 Joplin Stockyards <span class="sale-date">📅 Dec 7, 2026</span></h1>
+  <button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+</header>
+
+<nav class="main-nav">
+  <button class="nav-btn active" onclick="showPanel('str',this)">Steers</button>
+  <button class="nav-btn" onclick="showPanel('hfr',this)">Heifers</button>
+  <button class="nav-btn" onclick="showPanel('fbul',this)">Feeder Bulls</button>
+  <button class="nav-btn" onclick="showPanel('str-hfr',this)">STR vs HFR</button>
+  <button class="nav-btn" onclick="showPanel('pace',this)">🕐 Sale Pace</button>
+  <button class="nav-btn" onclick="showPanel('be',this)">📋 Breakeven</button>
+</nav>
+
+<div class="wrap">
+
+<!-- STEERS -->
+<div class="panel active" id="panel-str">
+  <div class="stat-row" style="margin-top:16px">
+    <div class="stat-tile str"><div class="st-label">Avg $/cwt</div><div class="st-val">$343.74</div><div class="st-sub">Wt-avg, all STR</div></div>
+    <div class="stat-tile str"><div class="st-label">Total Head</div><div class="st-val">4,261</div><div class="st-sub">587 lots</div></div>
+    <div class="stat-tile str"><div class="st-label">Avg Weight</div><div class="st-val">609 lbs</div><div class="st-sub">Wt-avg per head</div></div>
+    <div class="stat-tile str"><div class="st-label">Avg Head Price</div><div class="st-val" id="str-hd-price">—</div><div class="st-sub">At avg wt &amp; cwt</div></div>
+  </div>
+  <div class="section-title">Steers — $/cwt by Weight Break</div>
+  <div class="chart-wrap"><svg id="str-chart" width="100%" height="280" viewBox="0 0 760 280"></svg></div>
+  <div class="section-title">Steers — Detail by Weight Break</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Wt Break</th><th>Lots</th><th>Head</th><th>Avg Wt</th><th>$/cwt</th><th>$/Head</th></tr></thead>
+      <tbody id="str-tbody"></tbody>
+      <tfoot><tr><td>TOTAL</td><td>587</td><td>4,261</td><td>609 lbs</td><td>$343.74</td><td>$2,093</td></tr></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- HEIFERS -->
+<div class="panel" id="panel-hfr">
+  <div class="stat-row" style="margin-top:16px">
+    <div class="stat-tile hfr"><div class="st-label">Avg $/cwt</div><div class="st-val">$332.47</div><div class="st-sub">Wt-avg, all HFR</div></div>
+    <div class="stat-tile hfr"><div class="st-label">Total Head</div><div class="st-val">2,907</div><div class="st-sub">461 lots</div></div>
+    <div class="stat-tile hfr"><div class="st-label">Avg Weight</div><div class="st-val">557 lbs</div><div class="st-sub">Wt-avg per head</div></div>
+    <div class="stat-tile hfr"><div class="st-label">Avg Head Price</div><div class="st-val" id="hfr-hd-price">—</div><div class="st-sub">At avg wt &amp; cwt</div></div>
+  </div>
+  <div class="section-title">Heifers — $/cwt by Weight Break</div>
+  <div class="chart-wrap"><svg id="hfr-chart" width="100%" height="280" viewBox="0 0 760 280"></svg></div>
+  <div class="section-title">Heifers — Detail by Weight Break</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Wt Break</th><th>Lots</th><th>Head</th><th>Avg Wt</th><th>$/cwt</th><th>$/Head</th></tr></thead>
+      <tbody id="hfr-tbody"></tbody>
+      <tfoot><tr><td>TOTAL</td><td>461</td><td>2,907</td><td>557 lbs</td><td>$332.47</td><td>$1,852</td></tr></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- FEEDER BULLS -->
+<div class="panel" id="panel-fbul">
+  <div class="stat-row" style="margin-top:16px">
+    <div class="stat-tile fbul"><div class="st-label">Avg $/cwt</div><div class="st-val">$330.85</div><div class="st-sub">Wt-avg, all FBUL</div></div>
+    <div class="stat-tile fbul"><div class="st-label">Total Head</div><div class="st-val">277</div><div class="st-sub">68 lots</div></div>
+  </div>
+  <div class="section-title">Feeder Bulls — $/cwt by Weight Break</div>
+  <div class="chart-wrap"><svg id="fbul-chart" width="100%" height="260" viewBox="0 0 760 260"></svg></div>
+  <div class="section-title">Feeder Bulls — Detail</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Wt Break</th><th>Lots</th><th>Head</th><th>Avg Wt</th><th>$/cwt</th><th>$/Head</th></tr></thead>
+      <tbody id="fbul-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STR vs HFR -->
+<div class="panel" id="panel-str-hfr">
+  <div class="section-title" style="margin-top:16px">STR vs HFR — $/cwt Overlay by Weight Break</div>
+  <div class="chart-wrap"><svg id="cmp-chart" width="100%" height="300" viewBox="0 0 760 300"></svg></div>
+  <div class="section-title">STR vs HFR — Side by Side</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Wt Break</th><th style="color:var(--str)">STR $/cwt</th><th style="color:var(--str)">STR Hd</th><th style="color:var(--hfr)">HFR $/cwt</th><th style="color:var(--hfr)">HFR Hd</th><th>Premium</th></tr></thead>
+      <tbody id="cmp-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PACE -->
+<div class="panel" id="panel-pace">
+  <div class="section-title" style="margin-top:16px">Sale Pace <span class="badge">Dec 7 · started 6:05 AM · ended 5:40 PM</span></div>
+  <div class="chart-wrap">
+    <div class="pace-grid" id="pace-grid"></div>
+  </div>
+</div>
+
+<!-- BREAKEVEN -->
+<div class="panel" id="panel-be">
+  <div class="section-title" style="margin-top:16px">Quick Breakeven Calculator</div>
+  <div class="be-form">
+    <div class="be-grid">
+      <div class="be-field"><label>Sex</label><select id="be-sex"><option value="STR">Steer</option><option value="HFR">Heifer</option></select></div>
+      <div class="be-field"><label>Buy Weight (lbs)</label><input id="be-buywt" type="number" value="600" min="100" max="1200"></div>
+      <div class="be-field"><label>Buy $/cwt</label><input id="be-buycwt" type="number" value="352.40" step="0.01"></div>
+      <div class="be-field"><label>Sell Weight (lbs)</label><input id="be-sellwt" type="number" value="1350" min="100" max="1600"></div>
+      <div class="be-field"><label>Days on Feed</label><input id="be-days" type="number" value="180" min="1"></div>
+      <div class="be-field"><label>COG ($/hd/day)</label><input id="be-cog" type="number" value="4.75" step="0.01"></div>
+      <div class="be-field"><label>Sell Commission (%)</label><input id="be-sellcomm" type="number" value="2.5" step="0.1"></div>
+      <div class="be-field"><label>Death Loss (%)</label><input id="be-death" type="number" value="1.0" step="0.1"></div>
+    </div>
+    <button class="calc-btn" onclick="calcBE()">Calculate Breakeven</button>
+    <div class="result-grid" id="be-results"></div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────────
+const STR = [
+  {wb:100,lots:1,hd:1,avgWt:170,cwt:530.00},
+  {wb:200,lots:18,hd:26,avgWt:261,cwt:516.89},
+  {wb:300,lots:62,hd:207,avgWt:364,cwt:456.53},
+  {wb:400,lots:112,hd:525,avgWt:461,cwt:417.66},
+  {wb:500,lots:132,hd:833,avgWt:550,cwt:382.96},
+  {wb:600,lots:145,hd:1053,avgWt:646,cwt:352.40},
+  {wb:700,lots:67,hd:577,avgWt:745,cwt:325.80},
+  {wb:800,lots:27,hd:286,avgWt:840,cwt:316.44},
+  {wb:900,lots:11,hd:406,avgWt:933,cwt:307.25},
+  {wb:1000,lots:9,hd:343,avgWt:1052,cwt:280.77},
+  {wb:1100,lots:1,hd:1,avgWt:1140,cwt:220.00},
+  {wb:1200,lots:2,hd:3,avgWt:1238,cwt:216.11}
+];
+const HFR = [
+  {wb:100,lots:3,hd:3,avgWt:155,cwt:479.57},
+  {wb:200,lots:13,hd:25,avgWt:267,cwt:440.51},
+  {wb:300,lots:59,hd:238,avgWt:361,cwt:394.66},
+  {wb:400,lots:107,hd:517,avgWt:454,cwt:372.71},
+  {wb:500,lots:124,hd:839,avgWt:553,cwt:342.41},
+  {wb:600,lots:80,hd:647,avgWt:644,cwt:324.30},
+  {wb:700,lots:45,hd:503,avgWt:738,cwt:307.32},
+  {wb:800,lots:19,hd:104,avgWt:819,cwt:287.46},
+  {wb:900,lots:3,hd:8,avgWt:988,cwt:239.34},
+  {wb:1000,lots:4,hd:10,avgWt:1031,cwt:210.46},
+  {wb:1100,lots:3,hd:12,avgWt:1109,cwt:223.34},
+  {wb:1200,lots:1,hd:1,avgWt:1210,cwt:210.00}
+];
+const FBUL = [
+  {wb:300,lots:10,hd:31,avgWt:352,cwt:415.60},
+  {wb:400,lots:11,hd:73,avgWt:461,cwt:366.40},
+  {wb:500,lots:24,hd:99,avgWt:559,cwt:326.31},
+  {wb:600,lots:11,hd:36,avgWt:650,cwt:308.82},
+  {wb:700,lots:9,hd:34,avgWt:745,cwt:286.06},
+  {wb:800,lots:2,hd:3,avgWt:845,cwt:269.94},
+  {wb:900,lots:1,hd:1,avgWt:995,cwt:265.00}
+];
+const PACE = [
+  {hour:6,label:"6 AM",head:300},
+  {hour:7,label:"7 AM",head:355},
+  {hour:8,label:"8 AM",head:477},
+  {hour:9,label:"9 AM",head:475},
+  {hour:10,label:"10 AM",head:791},
+  {hour:11,label:"11 AM",head:710},
+  {hour:12,label:"12 PM",head:774},
+  {hour:13,label:"1 PM",head:1430},
+  {hour:14,label:"2 PM",head:801},
+  {hour:15,label:"3 PM",head:637},
+  {hour:16,label:"4 PM",head:569},
+  {hour:17,label:"5 PM",head:126}
+];
+
+// ── Util ─────────────────────────────────────────────────────────────
+const fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtD=v=>'$'+fmt(v);
+
+// ── Nav ───────────────────────────────────────────────────────────────
+function showPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Tables ────────────────────────────────────────────────────────────
+function buildTable(data, tbodyId, color){
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = data.map(r=>{
+    const hdPrice = r.cwt * r.avgWt / 100;
+    return `<tr>
+      <td>${r.wb}–${r.wb+99} lbs</td>
+      <td>${r.lots}</td>
+      <td>${r.hd.toLocaleString()}</td>
+      <td>${r.avgWt} lbs</td>
+      <td style="color:${color};font-weight:600">${fmtD(r.cwt)}</td>
+      <td>${fmtD(hdPrice)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Bar charts ────────────────────────────────────────────────────────
+function drawBarChart(svgId, data, color){
+  const svgEl = document.getElementById(svgId);
+  const W=760, H=parseInt(svgEl.getAttribute('height')||280);
+  const pad={t:30,r:20,b:50,l:60};
+  const iW=W-pad.l-pad.r, iH=H-pad.t-pad.b;
+  // filter to main weight breaks for chart readability
+  const chartData = data.filter(r=>r.wb>=300 && r.wb<=900 && r.hd>=5);
+  if(chartData.length===0) return;
+  const minY = Math.min(...chartData.map(r=>r.cwt))-20;
+  const maxY = Math.max(...chartData.map(r=>r.cwt))+20;
+  const n=chartData.length;
+  const barW=Math.floor(iW/n*0.6);
+  const gap=(iW/n);
+  const sx=i=>pad.l+i*gap+gap/2;
+  const sy=v=>pad.t+iH-(v-minY)/(maxY-minY)*iH;
+
+  let grid='',yLab='';
+  for(let i=0;i<=5;i++){
+    const v=minY+(maxY-minY)*i/5, y=sy(v);
+    grid+=`<line x1="${pad.l}" y1="${y}" x2="${pad.l+iW}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+    yLab+=`<text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--fg3)">$${Math.round(v)}</text>`;
+  }
+
+  const bars=chartData.map((r,i)=>`
+    <rect x="${sx(i)-barW/2}" y="${sy(r.cwt)}" width="${barW}" height="${pad.t+iH-sy(r.cwt)}" fill="${color}" opacity=".85" rx="3"/>
+    <text x="${sx(i)}" y="${sy(r.cwt)-6}" text-anchor="middle" font-size="11" fill="${color}" font-weight="600">${fmtD(r.cwt)}</text>
+    <text x="${sx(i)}" y="${pad.t+iH+16}" text-anchor="middle" font-size="10" fill="var(--fg3)">${r.wb}–${r.wb+99}</text>
+    <text x="${sx(i)}" y="${pad.t+iH+28}" text-anchor="middle" font-size="10" fill="var(--fg3)">${r.hd.toLocaleString()} hd</text>
+  `).join('');
+
+  svgEl.innerHTML = grid+yLab+bars;
+}
+
+// ── Comparison chart ──────────────────────────────────────────────────
+function drawCmpChart(){
+  const svgEl=document.getElementById('cmp-chart');
+  const W=760,H=300,pad={t:30,r:20,b:50,l:60};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const sharedWb=[...new Set([...STR,...HFR].map(r=>r.wb))].filter(wb=>{
+    const s=STR.find(r=>r.wb===wb),h=HFR.find(r=>r.wb===wb);
+    return s&&h&&s.hd>=5&&h.hd>=5&&wb>=300&&wb<=900;
+  }).sort((a,b)=>a-b);
+  const allVals=[...STR,...HFR].filter(r=>sharedWb.includes(r.wb)).map(r=>r.cwt);
+  const minY=Math.min(...allVals)-15,maxY=Math.max(...allVals)+15;
+  const sx=i=>pad.l+i*(iW/(sharedWb.length-1||1));
+  const sy=v=>pad.t+iH-(v-minY)/(maxY-minY)*iH;
+
+  let grid='',yLab='';
+  for(let i=0;i<=5;i++){
+    const v=minY+(maxY-minY)*i/5,y=sy(v);
+    grid+=`<line x1="${pad.l}" y1="${y}" x2="${pad.l+iW}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+    yLab+=`<text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--fg3)">$${Math.round(v)}</text>`;
+  }
+  const strPts=sharedWb.map((wb,i)=>{const r=STR.find(d=>d.wb===wb);return r?`${sx(i)},${sy(r.cwt)}`:null;}).filter(Boolean).join(' ');
+  const hfrPts=sharedWb.map((wb,i)=>{const r=HFR.find(d=>d.wb===wb);return r?`${sx(i)},${sy(r.cwt)}`:null;}).filter(Boolean).join(' ');
+  svgEl.innerHTML=`${grid}${yLab}
+    <polyline points="${strPts}" fill="none" stroke="var(--str)" stroke-width="2.5" stroke-linejoin="round"/>
+    <polyline points="${hfrPts}" fill="none" stroke="var(--hfr)" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6,3"/>
+    ${sharedWb.map((wb,i)=>{const s=STR.find(d=>d.wb===wb),h=HFR.find(d=>d.wb===wb);return `
+      <circle cx="${sx(i)}" cy="${sy(s.cwt)}" r="4" fill="var(--str)" stroke="var(--surface)" stroke-width="2"/>
+      <circle cx="${sx(i)}" cy="${sy(h.cwt)}" r="4" fill="var(--hfr)" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${sx(i)}" y="${pad.t+iH+16}" text-anchor="middle" font-size="10" fill="var(--fg3)">${wb}–${wb+99}</text>`;}).join('')}
+    <text x="${pad.l+10}" y="${pad.t+15}" font-size="11" fill="var(--str)" font-weight="600">— STR</text>
+    <text x="${pad.l+60}" y="${pad.t+15}" font-size="11" fill="var(--hfr)" font-weight="600">– – HFR</text>
+  `;
+
+  // comparison table
+  const tbody=document.getElementById('cmp-tbody');
+  tbody.innerHTML=sharedWb.map(wb=>{
+    const s=STR.find(r=>r.wb===wb),h=HFR.find(r=>r.wb===wb);
+    if(!s||!h) return '';
+    const prem=s.cwt-h.cwt;
+    return `<tr>
+      <td>${wb}–${wb+99} lbs</td>
+      <td style="color:var(--str);font-weight:600">${fmtD(s.cwt)}</td>
+      <td>${s.hd.toLocaleString()}</td>
+      <td style="color:var(--hfr);font-weight:600">${fmtD(h.cwt)}</td>
+      <td>${h.hd.toLocaleString()}</td>
+      <td style="font-weight:600;color:var(--up)">+${fmtD(prem)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Pace ──────────────────────────────────────────────────────────────
+function buildPace(){
+  const maxHead=Math.max(...PACE.map(p=>p.head));
+  const grid=document.getElementById('pace-grid');
+  grid.innerHTML=PACE.map(p=>{
+    const pct=(p.head/maxHead*100).toFixed(1);
+    const color=p.head===maxHead?'#c8921a':'var(--accent)';
+    return `<div class="pace-row">
+      <span class="pace-label">${p.label}</span>
+      <div class="pace-bar-wrap"><div class="pace-bar" style="width:${pct}%;background:${color}">${p.head>=200?p.head.toLocaleString()+' hd':''}</div></div>
+      <span class="pace-num">${p.head.toLocaleString()}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Breakeven ─────────────────────────────────────────────────────────
+function calcBE(){
+  const sex=document.getElementById('be-sex').value;
+  const buyWt=parseFloat(document.getElementById('be-buywt').value)||600;
+  const buyCwt=parseFloat(document.getElementById('be-buycwt').value)||352.40;
+  const sellWt=parseFloat(document.getElementById('be-sellwt').value)||1350;
+  const days=parseFloat(document.getElementById('be-days').value)||180;
+  const cog=parseFloat(document.getElementById('be-cog').value)||4.75;
+  const sellCommPct=parseFloat(document.getElementById('be-sellcomm').value)||2.5;
+  const deathPct=parseFloat(document.getElementById('be-death').value)||1.0;
+
+  const buyCost=buyCwt*(buyWt/100);
+  const feedCost=cog*days;
+  const totalCost=buyCost+feedCost;
+  const gain=sellWt-buyWt;
+  const totalCostDL=totalCost/(1-deathPct/100);
+  const beCwt=totalCostDL/(sellWt/100);
+  const beWithComm=beCwt/(1-sellCommPct/100);
+
+  // Find market cwt for sell weight bracket
+  const data=sex==='STR'?STR:HFR;
+  const wb=Math.floor(sellWt/100)*100;
+  const mktRow=data.find(r=>r.wb===wb)||data[data.length-1];
+  const mktCwt=mktRow?mktRow.cwt:null;
+  const profit=mktCwt?((mktCwt-beWithComm)*(sellWt/100)):null;
+
+  document.getElementById('be-results').innerHTML=`
+    <div class="result-row"><span class="r-label">Buy Cost/hd</span><span class="r-value">${fmtD(buyCost)}</span></div>
+    <div class="result-row"><span class="r-label">Feed Cost/hd</span><span class="r-value">${fmtD(feedCost)}</span></div>
+    <div class="result-row"><span class="r-label">Lbs Gained</span><span class="r-value">${gain.toLocaleString()} lbs</span></div>
+    <div class="result-row"><span class="r-label">Breakeven $/cwt</span><span class="r-value" style="color:var(--accent)">${fmtD(beWithComm)}</span></div>
+    ${mktCwt?`<div class="result-row"><span class="r-label">Dec 7 Mkt (${wb}–${wb+99})</span><span class="r-value">${fmtD(mktCwt)}</span></div>
+    <div class="result-row ${profit>0?'profit-pos':'profit-neg'}"><span class="r-label">Est. Profit/hd</span><span class="r-value">${profit>0?'+':''}${fmtD(profit)}</span></div>`:''}
+  `;
+}
+
+// ── Avg head price tiles ──────────────────────────────────────────────
+document.getElementById('str-hd-price').textContent = fmtD(343.74*609/100);
+document.getElementById('hfr-hd-price').textContent = fmtD(332.47*557/100);
+
+// ── Init ──────────────────────────────────────────────────────────────
+buildTable(STR,'str-tbody','var(--str)');
+buildTable(HFR,'hfr-tbody','var(--hfr)');
+buildTable(FBUL,'fbul-tbody','var(--fbul)');
+drawBarChart('str-chart',STR,'var(--str)');
+drawBarChart('hfr-chart',HFR,'var(--hfr)');
+drawBarChart('fbul-chart',FBUL,'var(--fbul)');
+drawCmpChart();
+buildPace();
+
+// ── Theme ─────────────────────────────────────────────────────────────
+function toggleTheme(){
+  const r=document.documentElement,b=document.querySelector('.theme-btn');
+  if(r.dataset.theme==='dark'){delete r.dataset.theme;b.textContent='🌙 Dark';try{localStorage.setItem('jrs-theme','light')}catch(e){}}
+  else{r.dataset.theme='dark';b.textContent='☀️ Light';try{localStorage.setItem('jrs-theme','dark')}catch(e){}}
+}
+try{const t=localStorage.getItem('jrs-theme');if(t==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('.theme-btn').textContent='☀️ Light';}}catch(e){}
+</script>
+</body>
+</html>
